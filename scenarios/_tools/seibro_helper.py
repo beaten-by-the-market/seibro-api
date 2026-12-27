@@ -2,7 +2,7 @@
 # Colab: 왼쪽 🔑(Secrets)에 아래 SECRETS 이름으로 값을 넣고 "노트북 액세스"를 켜세요.
 #        SEIBRO_API_KEY = 예탁결제원 SEIBRO Open API 인증키 (https://seibro.or.kr/OpenPlatform)
 #        DART_API_KEY = OpenDART 인증키 (DART 데이터를 쓰는 노트북만)
-#        KRX_ID / KRX_PW = KRX 정보데이터시스템 계정 (KRX 데이터를 쓰는 노트북만)
+#        KRX 데이터는 로그인 없이 조회합니다(2026-12-25부터).
 # 로컬: 환경변수 또는 작업 폴더(레포 루트)의 .env 를 읽습니다.
 # 키·비밀번호 값은 어디에도 출력하지 않습니다. 있는지 여부만 보여 줍니다.
 import os, sys, warnings
@@ -30,10 +30,7 @@ elif SECRETS:
     from dotenv import find_dotenv, load_dotenv
     load_dotenv(find_dotenv(usecwd=True))
 
-_missing = [
-    n for n in SECRETS  # noqa: F821
-    if not os.environ.get(n) and (IN_COLAB or not n.startswith("KRX_"))
-]
+_missing = [n for n in SECRETS if not os.environ.get(n)]  # noqa: F821
 if _missing:
     raise RuntimeError(f"{_missing} 가 없습니다. Colab Secrets 또는 .env 에 넣어 주세요.")
 
@@ -73,13 +70,6 @@ except ImportError:
         plt.rcParams["font.family"] = "AppleGothic"
 plt.rcParams["axes.unicode_minus"] = False
 
-def _status(n):
-    if os.environ.get(n):
-        return "있음"
-    # 로컬에서 krx-data-api를 편집 설치(pip install -e)했다면 그 레포의 .env를 패키지가 직접 읽는다
-    return "없음" if IN_COLAB or not n.startswith("KRX_") else "krx-data-api 자체 .env 사용"
-
-
-credential_status = ", ".join(f"{n}: {_status(n)}" for n in SECRETS)
+credential_status = ", ".join(f"{n}: 있음" for n in SECRETS)  # 없으면 위에서 멈춤
 print("SEIBRO 준비 완료", "(Colab)" if IN_COLAB else "(로컬)",
       "| " + (credential_status or "웹 조회 · 키 필요 없음"))

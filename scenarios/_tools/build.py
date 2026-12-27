@@ -13,7 +13,7 @@
    - 공통 셀(_tools/seibro_helper.py 내용 + 맨 위에 필요한 Secrets 목록)
 2. 노트북을 실제로 실행해 출력까지 저장한다(--no-exec 이면 실행 안 함).
    실행 폴더는 레포 루트라서 로컬에서는 레포 .env 의 SEIBRO_API_KEY 를 쓴다.
-   KRX 계정은 krx-data-api 를 편집 설치한 경우 그 레포의 .env 를 패키지가 직접 읽는다.
+   KRX 조회에는 로그인이 필요 없다.
 3. 저장 전에 노트북의 코드와 출력에 자격증명 값이 들어 있는지 검사한다.
 
 사용
@@ -127,8 +127,6 @@ def build(src_path: Path, execute: bool = True) -> bool:
     secrets = [] if rel.parts[0] == "web" else ["SEIBRO_API_KEY"]
     if needs_dart:
         secrets.append("DART_API_KEY")
-    if needs_krx:
-        secrets.extend(["KRX_ID", "KRX_PW"])
     url = f"https://colab.research.google.com/github/{GITHUB}/blob/{BRANCH}/scenarios/{quote(rel.as_posix())}"
     badge = f"[![Colab에서 열기](https://colab.research.google.com/assets/colab-badge.svg)]({url})"
     helper = f"SECRETS = {secrets!r}\n" + (HERE / "seibro_helper.py").read_text(encoding="utf-8").strip()
